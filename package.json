@@ -1,0 +1,17 @@
+{
+  "name": "coupang-detail-analyzer",
+  "version": "1.0.0",
+  "description": "쿠팡 첫 번째 줄 상위 2개 상품의 상세페이지를 비교·분석하는 웹 애플리케이션 (IdeaRed)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

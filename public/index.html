@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IdeaRed · 쿠팡 상위 2개 상품 상세페이지 분석기</title>
+  <meta name="description" content="품목 기준 쿠팡 첫 번째 줄 상위 2개 상품의 상세페이지 구조, 소구점(USP), 키워드, 가격 및 전환 요소를 비교 분석합니다." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">IR</span>
+        <div class="brand-text">
+          <span class="brand-name">IdeaRed Insight</span>
+          <span class="brand-sub">Coupang Row-1 Detail Analyzer</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btnReset" class="btn btn-ghost">초기화</button>
+        <button type="button" id="btnExportMd" class="btn btn-secondary" disabled>Markdown 복사</button>
+        <button type="button" id="btnExportJson" class="btn btn-secondary" disabled>JSON 저장</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">IDEARED PRODUCT INTELLIGENCE</p>
+        <h1>쿠팡 첫 번째 줄 상품 2개,<br />상세페이지를 한눈에 비교 분석</h1>
+        <p class="hero-desc">
+          품목과 상위 2개 상품의 URL 또는 HTML을 입력하면 가격·배송·리뷰·소구점(USP)·상세페이지 구성 요소를 자동으로 해부해 벤치마킹 인사이트를 제공합니다.
+        </p>
+      </div>
+      <div class="sample-strip" aria-label="샘플 데이터 불러오기">
+        <span class="sample-label">샘플로 바로 체험</span>
+        <div id="sampleButtons" class="sample-buttons"></div>
+      </div>
+    </section>
+
+    <section class="workspace-card" aria-label="분석 입력 영역">
+      <form id="analyzeForm">
+        <div class="keyword-row">
+          <label for="keywordInput" class="field-label">분석 품목 (검색 키워드)</label>
+          <input
+            id="keywordInput"
+            name="keyword"
+            type="text"
+            class="input-text input-keyword"
+            placeholder="예: 무선 청소기, 단백질 쉐이크, 캠핑 의자"
+            required
+          />
+        </div>
+
+        <div class="product-inputs-grid">
+          <!-- Product 1 -->
+          <div class="product-input-panel" data-slot="1">
+            <div class="panel-header">
+              <div class="slot-title">
+                <span class="slot-badge slot-1">01</span>
+                <h2>첫 번째 줄 상품 #1</h2>
+              </div>
+              <div class="mode-tabs" role="tablist" aria-label="상품 1 입력 방식">
+                <button type="button" class="mode-tab active" data-slot="1" data-mode="url">URL</button>
+                <button type="button" class="mode-tab" data-slot="1" data-mode="html">HTML 붙여넣기</button>
+                <button type="button" class="mode-tab" data-slot="1" data-mode="file">HTML 파일</button>
+              </div>
+            </div>
+
+            <div class="mode-pane active" data-slot="1" data-pane="url">
+              <label for="url1" class="sr-only">상품 1 쿠팡 URL</label>
+              <input
+                id="url1"
+                type="url"
+                class="input-text"
+                placeholder="https://www.coupang.com/vp/products/..."
+              />
+              <p class="field-hint">쿠팡 봇 차단 시 HTML 붙여넣기 또는 저장된 HTML 파일 업로드를 이용하세요.</p>
+            </div>
+
+            <div class="mode-pane" data-slot="1" data-pane="html">
+              <label for="html1" class="sr-only">상품 1 HTML 소스</label>
+              <textarea
+                id="html1"
+                class="input-textarea"
+                rows="6"
+                placeholder="브라우저에서 상품 페이지를 연 뒤 페이지 소스(Ctrl+U → Ctrl+A → Ctrl+C)를 붙여넣으세요."
+              ></textarea>
+            </div>
+
+            <div class="mode-pane" data-slot="1" data-pane="file">
+              <label for="file1" class="file-drop">
+                <input id="file1" type="file" accept=".html,.htm,.txt" />
+                <span class="file-drop-title">저장된 HTML 파일 선택 (.html)</span>
+                <span class="file-drop-sub" id="fileStatus1">선택된 파일 없음</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Product 2 -->
+          <div class="product-input-panel" data-slot="2">
+            <div class="panel-header">
+              <div class="slot-title">
+                <span class="slot-badge slot-2">02</span>
+                <h2>첫 번째 줄 상품 #2</h2>
+              </div>
+              <div class="mode-tabs" role="tablist" aria-label="상품 2 입력 방식">
+                <button type="button" class="mode-tab active" data-slot="2" data-mode="url">URL</button>
+                <button type="button" class="mode-tab" data-slot="2" data-mode="html">HTML 붙여넣기</button>
+                <button type="button" class="mode-tab" data-slot="2" data-mode="file">HTML 파일</button>
+              </div>
+            </div>
+
+            <div class="mode-pane active" data-slot="2" data-pane="url">
+              <label for="url2" class="sr-only">상품 2 쿠팡 URL</label>
+              <input
+                id="url2"
+                type="url"
+                class="input-text"
+                placeholder="https://www.coupang.com/vp/products/..."
+              />
+              <p class="field-hint">브라우저에서 페이지 저장(Ctrl+S) 후 HTML 파일 탭으로 바로 올릴 수 있습니다.</p>
+            </div>
+
+            <div class="mode-pane" data-slot="2" data-pane="html">
+              <label for="html2" class="sr-only">상품 2 HTML 소스</label>
+              <textarea
+                id="html2"
+                class="input-textarea"
+                rows="6"
+                placeholder="브라우저에서 상품 페이지를 연 뒤 페이지 소스(Ctrl+U → Ctrl+A → Ctrl+C)를 붙여넣으세요."
+              ></textarea>
+            </div>
+
+            <div class="mode-pane" data-slot="2" data-pane="file">
+              <label for="file2" class="file-drop">
+                <input id="file2" type="file" accept=".html,.htm,.txt" />
+                <span class="file-drop-title">저장된 HTML 파일 선택 (.html)</span>
+                <span class="file-drop-sub" id="fileStatus2">선택된 파일 없음</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="alertBox" class="alert-box hidden" role="alert"></div>
+
+        <div class="submit-row">
+          <p class="submit-note">두 상품의 상세페이지 구조·키워드·소구점을 실시간 비교합니다.</p>
+          <button type="submit" id="btnAnalyze" class="btn btn-primary">
+            <span class="btn-label">두 상품 상세페이지 분석하기</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="results-section hidden" aria-live="polite">
+      <div class="results-header">
+        <div>
+          <p class="eyebrow">ANALYSIS REPORT</p>
+          <h2 id="reportTitle">분석 결과</h2>
+        </div>
+        <span id="reportTimestamp" class="mono-meta"></span>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <div id="kpiStrip" class="kpi-strip"></div>
+
+      <!-- Side by Side Product Cards -->
+      <div id="productCards" class="comparison-grid"></div>
+
+      <!-- USP & Keyword Comparison -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <h3>상세페이지 핵심 키워드 &amp; 소구점(USP) 비교</h3>
+          <p>두 상품이 공통으로 강조하는 필수 소구점과 각 상품만의 차별화 키워드입니다.</p>
+        </div>
+        <div id="keywordMatrix" class="keyword-matrix"></div>
+      </div>
+
+      <!-- Checklist Matrix -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <h3>상세페이지 구성 요소 체크리스트</h3>
+          <p>전환율에 영향을 주는 6가지 핵심 섹션 구비 여부를 비교합니다.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="compare-table" id="checklistTable">
+            <thead>
+              <tr>
+                <th>구성 항목</th>
+                <th>첫 번째 줄 상품 #1</th>
+                <th>첫 번째 줄 상품 #2</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Actionable Insights -->
+      <div class="section-card insights-card">
+        <div class="section-card-header">
+          <h3>IdeaRed 벤치마킹 전략 인사이트</h3>
+          <p>상위 2개 상품 분석 결과를 바탕으로 도출한 상세페이지 기획 포인트입니다.</p>
+        </div>
+        <ul id="insightsList" class="insights-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>IdeaRed · Coupang Row-1 Product Detail Analyzer</span>
+      <span>Built for fast server deployment (Node.js / Docker)</span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
